@@ -1,0 +1,70 @@
+:root {
+  --bg: #14110f; --bg-raise: #1f1a17; --ink: #f4ede4; --muted: #b3a89b; --line: rgba(244, 237, 228, 0.14);
+  --champ: #ffb547; --champ-ink: #2a1700; --reject: #8f8a9e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)); }
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.05rem; margin-bottom: 8px; }
+.lead { color: var(--muted); margin: 6px 0 18px; }
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; margin-top: 14px; }
+:focus-visible { outline: 2px solid var(--champ); outline-offset: 3px; }
+
+.hero { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 4px 12px; margin-bottom: 16px; }
+.stat { display: flex; flex-direction: column; }
+.stat:last-of-type { text-align: right; }
+.label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.stat strong { font-size: 2.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.arrow { font-size: 1.6rem; color: var(--muted); padding-bottom: 6px; }
+.gain { grid-column: 1 / -1; color: var(--muted); min-height: 1.45em; }
+
+.card { background: var(--bg-raise); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.key.line { width: 18px; height: 0; border-top: 2px solid var(--champ); }
+.key.dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--reject); }
+
+#chart-wrap { position: relative; }
+#chart { display: block; width: 100%; height: auto; touch-action: pan-y; }
+#chart .grid { stroke: var(--line); stroke-width: 1; }
+#chart .tick { fill: var(--muted); font-size: 17px; font-variant-numeric: tabular-nums; }
+#chart .champ { fill: none; stroke: var(--champ); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#chart .win { fill: var(--champ); stroke: var(--bg-raise); stroke-width: 2; }
+#chart .lose { fill: var(--bg-raise); stroke: var(--reject); stroke-width: 2; }
+#chart .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+#chart .end-label { fill: var(--ink); font-size: 18px; font-weight: 700; }
+#tip {
+  position: absolute; top: 0; pointer-events: none; background: var(--bg); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; white-space: nowrap; z-index: 2;
+}
+#tip b { font-variant-numeric: tabular-nums; }
+
+details { margin-top: 10px; }
+summary { color: var(--muted); cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+
+.gene { margin-bottom: 14px; }
+.gene:last-child { margin-bottom: 0; }
+.gene-head { display: flex; justify-content: space-between; gap: 12px; }
+.gene-head b { font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; margin: 6px 0 4px; }
+.bar span { display: block; height: 100%; background: var(--champ); border-radius: 4px; transition: width 0.15s; }
+.gene p { font-size: 0.85rem; color: var(--muted); }
+
+.exam { font-size: 1.15rem; margin-top: 8px; }
+.exam b { font-variant-numeric: tabular-nums; }
+
+.btn {
+  width: 100%; min-height: 52px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--champ); color: var(--champ-ink); font: inherit; font-weight: 700; font-size: 1.05rem;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }

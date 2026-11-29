@@ -40,3 +40,7 @@ Uygulama önce ağdan okur, çevrimdışıysa önbelleği kullanır: internet va
 ## Yap Yap (mini oyun)
 
 `yap-yap/` klasöründe 60 saniyelik bir oyun: "Çok konuşma, yap." Laf balonlarını patlat, iş balonlarını yap; iş kaçarsa ya da laf birikirse gevezelik göstergesi dolar. Adres: `https://<kullanici-adi>.github.io/<depo-adi>/yap-yap/`. Ayrı bir uygulama olarak telefona kurulabilir, en iyi skor sadece telefonda saklanır.
+
+## Ajan (kendini geliştiren ajan)
+
+`ajan/` klasöründe, Yap Yap oyununu oynayan sade bir ajan var. Ajanın 3 ayarı olur: işe öncelik, hız ve aciliyet. İlk nesil acemidir; her nesil ayarları biraz değiştirilmiş bir çocuk üretir, çocuk aynı 20 oyunda daha yüksek ortalama skor yaparsa yerine geçer, değilse elenir. 30 nesil sonunda ilk ve son nesil, evrimde hiç kullanılmayan 100 oyunda karşılaştırılır. Yapay zekâ modeli ya da internet kullanmaz; tamamen tarayıcıda çalışır. Adres: `https://<kullanici-adi>.github.io/<depo-adi>/ajan/`.
