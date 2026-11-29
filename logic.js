@@ -98,6 +98,50 @@ export function recentWhats(emek, n = 5) {
   return out;
 }
 
+// ---- Bahane Yakalayıcı: zihnin öne sürdüğü sebepler (emek kaydındaki `reason`) ----
+
+// Son `days` günde (bugün dahil) aynı sebebin kaç kez yazıldığı.
+export function reasonCount(emek, reason, today, days = 7) {
+  const key = groupKey(reason);
+  if (!key) return 0;
+  const inRange = new Set(lastNDays(today, days));
+  let count = 0;
+  for (const e of emek) {
+    if (groupKey(e.reason) !== key) continue;
+    const t = new Date(e.at);
+    if (!Number.isNaN(t.getTime()) && inRange.has(todayKey(t))) count++;
+  }
+  return count;
+}
+
+export function topReasons(emek, n = 3) {
+  const groups = new Map();
+  for (const e of emek) {
+    const key = groupKey(e.reason);
+    if (!key) continue;
+    const g = groups.get(key);
+    if (g) g.count++;
+    else groups.set(key, { reason: str(e.reason).trim(), count: 1 });
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count).slice(0, n);
+}
+
+// Önce son yazılanlar, yer kalırsa hazır örnekler (tekrarsız).
+export function reasonSuggestions(emek, defaults = [], n = 5) {
+  const seen = new Set();
+  const out = [];
+  const add = (r) => {
+    const w = str(r).trim();
+    const k = groupKey(w);
+    if (!k || seen.has(k) || out.length >= n) return;
+    seen.add(k);
+    out.push(w);
+  };
+  for (let i = emek.length - 1; i >= 0 && out.length < n; i--) add(emek[i].reason);
+  for (const d of defaults) add(d);
+  return out;
+}
+
 export function elapsedMinutes(active, now) {
   if (!active) return 0;
   const ms = now.getTime() - new Date(active.start).getTime();

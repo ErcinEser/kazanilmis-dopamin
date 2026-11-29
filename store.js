@@ -52,7 +52,12 @@ export function validate(obj) {
   for (const [k, v] of Object.entries(obj.days)) if (isObj(v)) days[k] = v;
   const emek = obj.emek
     .filter((e) => isObj(e) && typeof e.at === "string" && typeof e.what === "string" && ["devam", "azalt", "birak"].includes(e.result))
-    .map((e) => ({ ...e, answers: Array.isArray(e.answers) ? e.answers.map(Boolean) : [] }));
+    .map((e) => {
+      const out = { ...e, answers: Array.isArray(e.answers) ? e.answers.map(Boolean) : [] };
+      // reason isteğe bağlı: eski kayıtlarda yok; bozuksa atılır, kayıt kalır.
+      if (typeof out.reason !== "string" || !out.reason.trim()) delete out.reason;
+      return out;
+    });
   const sessions = obj.sessions
     .filter((x) => isObj(x) && typeof x.start === "string" && Number.isFinite(x.minutes))
     .map((x) => ({ ...x, note: typeof x.note === "string" ? x.note : "" }));
@@ -97,10 +102,12 @@ export function createStore(storage = globalThis.localStorage, now = () => new D
     save();
   };
 
-  store.addEmek = (what, answers) => {
+  store.addEmek = (what, answers, reason) => {
     const w = String(what ?? "").trim();
     if (!w) return null;
     const entry = { at: now().toISOString(), what: w, answers: [...answers], result: emekResult(answers) };
+    const r = String(reason ?? "").trim();
+    if (r) entry.reason = r;
     data.emek.push(entry);
     save();
     return entry;

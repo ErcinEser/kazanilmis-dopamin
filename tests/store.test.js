@@ -204,3 +204,24 @@ test("importJSON başarılıysa corrupt temizlenir", () => {
   assert.equal(s.importJSON('{"days":{},"emek":[],"sessions":[]}').ok, true);
   assert.equal(s.corrupt, null);
 });
+
+test("addEmek: sebep (bahane) isteğe bağlı kaydedilir", () => {
+  const s = createStore(fakeStorage(), fixedNow("2026-11-10T10:00:00+03:00"));
+  const a = s.addEmek("Yeni proje", [false, false, false, false], "  Bu fikir daha önemli ");
+  assert.equal(a.reason, "Bu fikir daha önemli");
+  const b = s.addEmek("Kitap", [true, true, true, true]);
+  assert.equal("reason" in b, false);
+  const c = s.addEmek("Kitap", [true, true, true, true], "   ");
+  assert.equal("reason" in c, false);
+});
+
+test("validate: eski kayıtlar (sebepsiz) korunur, bozuk sebep atılır", () => {
+  const good = { at: "2026-11-10T10:00:00.000Z", what: "x", answers: [true, false, true, false], result: "azalt" };
+  const r = validate({ days: {}, sessions: [], emek: [good, { ...good, reason: "hak ettim" }, { ...good, reason: 7 }, { ...good, reason: " " }] });
+  assert.equal(r.ok, true);
+  assert.equal(r.data.emek.length, 4);
+  assert.deepEqual(r.data.emek[0], good);
+  assert.equal(r.data.emek[1].reason, "hak ettim");
+  assert.equal("reason" in r.data.emek[2], false);
+  assert.equal("reason" in r.data.emek[3], false);
+});
