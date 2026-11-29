@@ -17,8 +17,8 @@ jobs:
     name: Testler
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm test
 
@@ -28,16 +28,16 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: yap-yap-native } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: yap-yap-native/package-lock.json }
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci
       - run: npm run android:sync
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: yap-yap-native/android
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: yap-yap-android-apk
           path: yap-yap-native/android/app/build/outputs/apk/debug/app-debug.apk
@@ -54,16 +54,16 @@ jobs:
     runs-on: ${{ matrix.os }}
     defaults: { run: { working-directory: yap-yap-native } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm, cache-dependency-path: yap-yap-native/package-lock.json }
       - run: npm ci
       - run: npm run copy
       - name: Duman testi (oyun açılıyor ve oynanıyor mu)
         if: runner.os == 'Linux'
-        run: xvfb-run -a npx electron . --smoke
+        run: xvfb-run -a npx electron . --smoke --no-sandbox
       - run: npx electron-builder ${{ matrix.target }} --x64 --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: yap-yap-steam-${{ runner.os }}
           path: |

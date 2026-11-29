@@ -10,7 +10,7 @@ const { pathToFileURL } = require("node:url");
 const WWW = path.join(__dirname, "..", "www");
 // --smoke: oyunu açar, "Oyna"ya basar, çalıştığını doğrular ve kapanır (otomatik derlemede kullanılır).
 const SMOKE = process.argv.includes("--smoke");
-if (SMOKE) app.commandLine.appendSwitch("no-sandbox");
+// Otomatik derlemede sandbox kapatma "--no-sandbox" ile komut satırından verilir (iş akışına bakın).
 // Kayıt klasörü her zaman ".../Yap Yap" olsun: Steam Bulut ayarı bu adı kullanır.
 app.setName("Yap Yap");
 app.setPath("userData", path.join(app.getPath("appData"), "Yap Yap"));
