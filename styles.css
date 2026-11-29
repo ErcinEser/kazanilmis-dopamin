@@ -77,3 +77,8 @@ button.small { min-height: 44px; padding: 0 14px; flex: none; }
 label { display: block; margin-bottom: 4px; }
 p.ok { color: var(--devam); }
 p.err { color: var(--birak); }
+
+/* Bahane Yakalayıcı */
+.bahane { background: var(--warn-bg); color: var(--warn-text); padding: 12px 14px; border-radius: 12px; margin: 0 0 14px; }
+.bahane-text { font-weight: 700; overflow-wrap: anywhere; }
+.gap-top { margin-top: 12px; }

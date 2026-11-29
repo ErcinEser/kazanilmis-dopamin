@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   todayKey, emekResult, isDayComplete, streak, weekStart, weeklySessions,
   boredomTaskFor, normalizeWhat, topBirak, recentWhats, elapsedMinutes, lastNDays,
+  reasonCount, topReasons, reasonSuggestions,
 } from "../logic.js";
 
 const full = { move: true, chore: true, noPhone: false, boredom: true };
@@ -92,4 +93,36 @@ test("elapsedMinutes", () => {
 
 test("lastNDays", () => {
   assert.deepEqual(lastNDays(new Date(2026, 0, 2), 3), ["2026-01-02", "2026-01-01", "2025-12-31"]);
+});
+
+test("reasonCount: son 7 gün, harf/boşluk farkı aynı sayılır", () => {
+  const today = new Date(2026, 10, 29, 12);
+  const at = (d) => new Date(2026, 10, d, 10).toISOString();
+  const emek = [
+    { at: at(29), what: "x", reason: "Bu fikir daha önemli" },
+    { at: at(25), what: "x", reason: " bu fikir daha ÖNEMLİ " },
+    { at: at(23), what: "x", reason: "Bu fikir daha önemli" }, // 7 günün ilk günü
+    { at: at(22), what: "x", reason: "Bu fikir daha önemli" }, // dışarıda
+    { at: at(29), what: "x", reason: "Bugün hak ettim" },
+    { at: at(29), what: "x" },
+    { at: "bozuk", what: "x", reason: "Bu fikir daha önemli" },
+  ];
+  assert.equal(reasonCount(emek, "Bu fikir daha önemli", today), 3);
+  assert.equal(reasonCount(emek, "hiç yazılmadı", today), 0);
+  assert.equal(reasonCount(emek, "  ", today), 0);
+});
+
+test("topReasons", () => {
+  const emek = [
+    { reason: "A" }, { reason: "b" }, { reason: "B" }, { reason: "c" }, { reason: "B " }, { reason: "a" },
+    { reason: "d" }, {}, { reason: 5 },
+  ];
+  assert.deepEqual(topReasons(emek), [{ reason: "b", count: 3 }, { reason: "A", count: 2 }, { reason: "c", count: 1 }]);
+  assert.deepEqual(topReasons([]), []);
+});
+
+test("reasonSuggestions: önce son yazılanlar, sonra hazır örnekler, tekrarsız", () => {
+  const emek = [{ reason: "eski" }, { what: "x" }, { reason: "Yeni" }, { reason: "yeni" }];
+  assert.deepEqual(reasonSuggestions(emek, ["Eski", "hazır 1", "hazır 2"], 3), ["yeni", "eski", "hazır 1"]);
+  assert.deepEqual(reasonSuggestions([], ["a", "b"]), ["a", "b"]);
 });

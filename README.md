@@ -4,6 +4,10 @@
 
 "Kazanılmış dopamin" yöntemi için kişisel bir uygulama: günlük sabah rutini, sıkılma antrenmanı, haftalık beceri seansları ve anlık EMEK testi. Tüm veri sadece telefonunda durur, hiçbir sunucuya gönderilmez.
 
+## Bahane Yakalayıcı
+
+"Dur" ekranında, neye uzandığını yazdıktan sonra uygulama "Zihnin şu an hangi sebebi söylüyor?" diye sorar. Sebebi yazarsın ya da tek dokunuşla seçersin; uygulama o sebebi son 7 günde kaçıncı kez kullandığını gösterir. "Geçmiş" ekranında en sık kullandığın bahaneler listelenir. Sebep yazmak zorunlu değildir, "Sebep yok, geç" ile atlanabilir.
+
 ## GitHub Pages'te yayınlama
 
 1. GitHub'da yeni bir depo oluştur (boş, README ekleme).

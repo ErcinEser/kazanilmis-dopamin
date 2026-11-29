@@ -1,4 +1,4 @@
-import { todayKey, isDayComplete, streak, weeklySessions, boredomTaskFor, recentWhats, emekResult, lastNDays, topBirak } from "./logic.js";
+import { todayKey, isDayComplete, streak, weeklySessions, boredomTaskFor, recentWhats, emekResult, lastNDays, topBirak, reasonCount, topReasons, reasonSuggestions } from "./logic.js";
 import { createStore } from "./store.js";
 
 const store = createStore();
@@ -90,14 +90,28 @@ const RESULTS = {
   birak: { title: "Bırak", text: "Bunu hayatından çıkar." },
 };
 
-// step 0: ne; 1..4: sorular; 5: sonuç. Yeniden çizimde kaybolmasın diye modül düzeyinde.
+// Bahane Yakalayıcı için hazır örnekler; kullanıcı kendi cümlelerini yazdıkça onlar öne geçer.
+const DEFAULT_REASONS = [
+  "Bu fikir daha önemli",
+  "Öncekini sonra bitiririm",
+  "Sadece bir bakacağım",
+  "Bugün hak ettim",
+];
+const Q0 = 2; // ilk sorunun adımı
+const DONE = Q0 + QUESTIONS.length; // sonuç adımı
+
+function nthText(n) {
+  return n <= 1 ? "Bu sebebi son 7 günde ilk kez yazıyorsun." : `Bu sebebi son 7 günde ${n}. kez kullanıyorsun.`;
+}
+
+// step 0: ne; 1: sebep (bahane); 2..5: sorular; 6: sonuç. Yeniden çizimde kaybolmasın diye modül düzeyinde.
 let durState = freshDur();
 let durFocus = false;
 let durShownAt = 0;
 const durTooSoon = () => performance.now() - durShownAt < 350;
 
 function freshDur() {
-  return { step: 0, what: "", answers: [], result: null };
+  return { step: 0, what: "", reason: "", reasonNth: 0, answers: [], result: null };
 }
 
 function durGo(step) {
@@ -107,15 +121,30 @@ function durGo(step) {
 }
 
 function durAnswer(value) {
-  if (durState.step < 1 || durState.step > 4) return;
-  const i = durState.step - 1;
+  if (durState.step < Q0 || durState.step >= DONE) return;
+  const i = durState.step - Q0;
   durState.answers = durState.answers.slice(0, i);
   durState.answers.push(value);
-  if (durState.step < 4) return durGo(durState.step + 1);
+  if (durState.step < DONE - 1) return durGo(durState.step + 1);
   // Sonuca varıldı: tek seferde kaydet.
   durState.result = emekResult(durState.answers);
-  store.addEmek(durState.what, durState.answers);
-  durGo(5);
+  store.addEmek(durState.what, durState.answers, durState.reason);
+  durGo(DONE);
+}
+
+// Sebep seçildi/yazıldı (boşsa atlandı): kaçıncı kez olduğunu kaydetmeden önce hesapla.
+function durReason(reason) {
+  const r = String(reason ?? "").trim();
+  durState.reason = r;
+  durState.reasonNth = r ? reasonCount(store.get().emek, r, new Date()) + 1 : 0;
+  durGo(Q0);
+}
+
+function reasonNote(st) {
+  if (!st.reason) return null;
+  return el("div", { className: "bahane", role: "status" },
+    el("div", { className: "bahane-text", text: `“${st.reason}”` }),
+    el("div", { text: nthText(st.reasonNth) }));
 }
 
 function dur(store) {
@@ -145,21 +174,42 @@ function dur(store) {
       root.append(el("p", { className: "muted", text: "Son kullanılanlar" }), chips);
     }
     root.append(next);
-  } else if (st.step <= 4) {
-    const n = st.step;
+  } else if (st.step === 1) {
+    h = heading("Zihnin şu an hangi sebebi söylüyor?");
+    const input = el("input", { type: "text", className: "what", value: st.reason, autocomplete: "off", maxLength: 80, placeholder: "Örn. Sadece 5 dakika" });
+    input.setAttribute("aria-label", "Zihnin şu an hangi sebebi söylüyor?");
+    const next = el("button", { type: "button", text: "Devam", disabled: !st.reason.trim() });
+    const go = () => { if (durTooSoon()) return; if (input.value.trim()) durReason(input.value); };
+    input.addEventListener("input", () => { st.reason = input.value; next.disabled = !st.reason.trim(); });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    next.addEventListener("click", go);
+    root.append(el("p", { className: "muted", text: st.what }), h, input);
+    const chips = el("div", { className: "chips" });
+    for (const r of reasonSuggestions(store.get().emek, DEFAULT_REASONS)) {
+      const c = el("button", { type: "button", className: "chip", text: r });
+      c.addEventListener("click", () => { if (durTooSoon()) return; durReason(r); });
+      chips.append(c);
+    }
+    const skip = el("button", { type: "button", className: "secondary", text: "Sebep yok, geç" });
+    skip.addEventListener("click", () => { if (durTooSoon()) return; durReason(""); });
+    const back = el("button", { type: "button", className: "secondary", text: "Geri" });
+    back.addEventListener("click", () => { if (durTooSoon()) return; durGo(0); });
+    root.append(chips, next, el("div", { className: "row gap-top" }, skip, back));
+  } else if (st.step < DONE) {
+    const n = st.step - Q0 + 1;
     h = heading(QUESTIONS[n - 1]);
-    root.append(el("p", { className: "muted", text: `${n}/4 · ${st.what}` }), h);
+    root.append(el("p", { className: "muted", text: `${n}/4 · ${st.what}` }), reasonNote(st), h);
     const yes = el("button", { type: "button", className: "answer", text: "Evet" });
     const no = el("button", { type: "button", className: "answer secondary", text: "Hayır" });
     yes.addEventListener("click", () => { if (durTooSoon()) return; durAnswer(true); });
     no.addEventListener("click", () => { if (durTooSoon()) return; durAnswer(false); });
     const back = el("button", { type: "button", className: "secondary", text: "Geri" });
-    back.addEventListener("click", () => { if (durTooSoon()) return; durGo(n - 1); });
+    back.addEventListener("click", () => { if (durTooSoon()) return; durGo(st.step - 1); });
     root.append(el("div", { className: "answers" }, yes, no), back);
   } else {
     const r = RESULTS[st.result];
     h = el("h1", { className: `result ${st.result}`, text: r.title, tabIndex: -1 });
-    root.append(el("p", { className: "muted", text: st.what }), h, el("p", { text: r.text }));
+    root.append(el("p", { className: "muted", text: st.what }), h, el("p", { text: r.text }), reasonNote(st));
     if (st.result === "birak") {
       const data = store.get();
       const day = data.days[todayKey()] || {};
@@ -305,11 +355,20 @@ function gecmis(store) {
     root.append(el("div", { className: "card" }, el("h2", { text: "En sık Bırak" }), ul));
   }
 
+  const reasons = topReasons(data.emek);
+  if (reasons.length) {
+    const ul = el("ul", { className: "list" });
+    for (const t of reasons) ul.append(el("li", { text: `“${t.reason}” · ${t.count}` }));
+    root.append(el("div", { className: "card" }, el("h2", { text: "En sık bahaneler" }), ul));
+  }
+
   root.append(el("h2", { text: "Son testler" }));
   if (!data.emek.length) root.append(el("p", { className: "muted", text: "Henüz test yok." }));
   const recent = el("ul", { className: "list" });
   for (const e of data.emek.slice(-20).reverse()) {
-    recent.append(el("li", { text: `${fmtDateTime(e.at)} · ${String(e.what)} · ${RESULT_WORDS[e.result] ?? "?"}` }));
+    const li = el("li", { text: `${fmtDateTime(e.at)} · ${String(e.what)} · ${RESULT_WORDS[e.result] ?? "?"}` });
+    if (e.reason) li.append(el("div", { className: "muted", text: `“${e.reason}”` }));
+    recent.append(li);
   }
   root.append(recent);
   return root;
