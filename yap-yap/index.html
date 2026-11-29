@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#14110f">
-  <meta name="description" content="Çok konuşma, yap. Laf balonlarını patlat, iş balonlarını yap. 60 saniyelik mini oyun.">
+  <meta name="theme-color" content="#0b0912">
+  <meta name="description" content="Çok konuşma, yap. Laf balonlarını patlat, iş balonlarını yap, kanalını büyüt.">
   <title>Yap Yap</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png">
@@ -12,48 +12,98 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body data-screen="start">
-  <header id="hud" aria-label="Durum">
-    <div class="hud-item"><span class="hud-label">Puan</span><strong id="score">0</strong></div>
-    <div class="hud-item"><span class="hud-label">Süre</span><strong id="time">60</strong></div>
-    <div class="hud-item"><span class="hud-label">Seri</span><strong id="mult">×1</strong></div>
-    <div id="meter" role="meter" aria-label="Gevezelik" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <span class="meter-label">Gevezelik</span><span id="meter-fill"></span>
+  <div id="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+  <header id="hud">
+    <div class="hud-item"><span class="hud-label" data-i18n="score">Puan</span><strong id="score">0</strong></div>
+    <div class="hud-item"><span class="hud-label" data-i18n="time">Süre</span><strong id="time">60</strong></div>
+    <div class="hud-item"><span class="hud-label" data-i18n="streak">Seri</span><strong id="mult">×1</strong></div>
+    <div id="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="meter">
+      <span class="meter-label" data-i18n="meter">Gevezelik</span><span id="meter-fill"></span>
     </div>
   </header>
 
   <main id="field" aria-live="off"></main>
+  <div id="cursor" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="stage" aria-hidden="true"></div>
+
+  <button id="lang" class="corner-btn" type="button" data-i18n-aria="lang">EN</button>
+  <button id="sound" class="corner-btn" type="button" aria-pressed="true" data-i18n-aria="sound">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg>
+  </button>
 
   <section id="start" class="panel" aria-labelledby="start-title">
+    <div class="panel-char" id="start-char"></div>
     <h1 id="start-title">Yap Yap</h1>
-    <p class="lead">Çok konuşma, yap.</p>
-    <ul class="rules">
-      <li><span class="chip laf">Laf</span> balonuna dokun, patlat. Kaçarsa gevezelik artar.</li>
-      <li><span class="chip is">İş</span> balonuna dokun, yap. Çok puan, seri yaparsan katlanır.</li>
-      <li>İş balonunu kaçırma. Gevezelik dolarsa oyun biter.</li>
-    </ul>
-    <button id="play" class="btn" type="button">Başla</button>
-    <p class="best">En iyi: <strong id="best-start">0</strong></p>
+    <p class="lead" data-i18n="tagline">Çok konuşma, yap.</p>
+
+    <div class="card channel">
+      <div class="ch-head">
+        <span class="ch-label" data-i18n="channel">Kanalım</span>
+        <span class="ch-subs"><strong id="subs">0</strong> <span data-i18n="subs">abone</span></span>
+      </div>
+      <div class="bar" aria-hidden="true"><span id="subs-bar"></span></div>
+      <p id="next-goal" class="small"></p>
+      <ol id="plaques" class="plaques"></ol>
+    </div>
+
+    <div class="chapters-wrap">
+      <h2 class="section-label" data-i18n="chapters">Bölümler</h2>
+      <div id="chapters" class="chapters" role="radiogroup" data-i18n-aria="chapters"></div>
+      <p id="twist" class="twist"></p>
+    </div>
+
+    <button id="play" class="btn" type="button" data-i18n="play">Oyna</button>
+
+    <details class="howto achv">
+      <summary id="achv-summary">Başarımlar</summary>
+      <ul id="achv-list" class="achv-list"></ul>
+    </details>
+
+    <details class="howto">
+      <summary data-i18n="howTo">Nasıl oynanır?</summary>
+      <ul class="rules">
+        <li><span class="chip laf" data-i18n="lafLabel">Laf</span><span data-i18n="ruleLaf"></span></li>
+        <li><span class="chip is" data-i18n="isLabel">İş</span><span data-i18n="ruleIs"></span></li>
+        <li><span class="chip bad">!</span><span data-i18n="ruleBad"></span></li>
+        <li><span class="chip is fake">?</span><span data-i18n="ruleFake"></span></li>
+        <li><span class="chip pad">A</span><span data-i18n="rulePad"></span></li>
+      </ul>
+    </details>
   </section>
 
   <section id="end" class="panel" aria-labelledby="end-title" aria-live="polite">
+    <div class="panel-char" id="end-char"></div>
     <h2 id="end-title">Süre bitti</h2>
-    <p class="big"><strong id="final">0</strong> puan</p>
-    <p id="new-best" class="new-best">Yeni rekor!</p>
+    <p class="big"><strong id="final">0</strong> <span data-i18n="points">puan</span></p>
+    <p id="new-best" class="new-best" data-i18n="newBest">Yeni rekor!</p>
+
+    <div class="card channel">
+      <p id="gained" class="gained"></p>
+      <div class="bar" aria-hidden="true"><span id="end-bar"></span></div>
+      <p id="end-goal" class="small"></p>
+      <ul id="news" class="news"></ul>
+    </div>
+
     <dl class="stats">
-      <div><dt>Yapılan iş</dt><dd id="s-done">0</dd></div>
-      <div><dt>Kesilen laf</dt><dd id="s-popped">0</dd></div>
-      <div><dt>Kaçan iş</dt><dd id="s-missed">0</dd></div>
-      <div><dt>En uzun seri</dt><dd id="s-streak">0</dd></div>
+      <div><dt data-i18n="sDone">Yapılan iş</dt><dd id="s-done">0</dd></div>
+      <div><dt data-i18n="sPopped">Kesilen laf</dt><dd id="s-popped">0</dd></div>
+      <div><dt data-i18n="sMissed">Kaçan iş</dt><dd id="s-missed">0</dd></div>
+      <div><dt data-i18n="sStreak">En uzun seri</dt><dd id="s-streak">0</dd></div>
+      <div id="s-fooled-row" hidden><dt data-i18n="sFooled">Kandıran sahte iş</dt><dd id="s-fooled">0</dd></div>
     </dl>
     <div class="today">
-      <span class="today-label">Bugün yapacağın tek iş</span>
+      <span class="today-label" data-i18n="today">Bugün yapacağın tek iş</span>
       <p id="today"></p>
     </div>
-    <button id="again" class="btn" type="button">Tekrar oyna</button>
-    <p class="best">En iyi: <strong id="best-end">0</strong></p>
+    <div class="end-buttons">
+      <button id="again" class="btn" type="button" data-i18n="again">Tekrar oyna</button>
+      <button id="back" class="btn ghost" type="button" data-i18n="back">Kanala dön</button>
+    </div>
   </section>
 
-  <noscript><p style="padding:24px">Bu oyun için tarayıcında JavaScript açık olmalı.</p></noscript>
+  <noscript><p style="padding:24px">Bu oyun için tarayıcında JavaScript açık olmalı. / JavaScript is required.</p></noscript>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
