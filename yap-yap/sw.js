@@ -1,8 +1,8 @@
 // Yap Yap oyununun kendi önbelleği; kapsamı sadece bu klasördür.
-const CACHE = "yy-v1";
+const CACHE = "yy-v2";
 // Yeni statik dosya eklenirse buraya ekleyin.
 const FILES = [
-  "./", "./index.html", "./styles.css", "./app.js", "./logic.js",
+  "./", "./index.html", "./styles.css", "./app.js", "./logic.js", "./fx.js", "./char.js",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png",
 ];
 

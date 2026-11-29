@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#14110f">
+  <meta name="theme-color" content="#0b0912">
   <meta name="description" content="Çok konuşma, yap. Laf balonlarını patlat, iş balonlarını yap. 60 saniyelik mini oyun.">
   <title>Yap Yap</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body data-screen="start">
+  <div id="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
   <header id="hud" aria-label="Durum">
     <div class="hud-item"><span class="hud-label">Puan</span><strong id="score">0</strong></div>
     <div class="hud-item"><span class="hud-label">Süre</span><strong id="time">60</strong></div>
@@ -22,20 +24,28 @@
   </header>
 
   <main id="field" aria-live="off"></main>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="stage" aria-hidden="true"></div>
+
+  <button id="sound" type="button" aria-pressed="true" aria-label="Ses">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg>
+  </button>
 
   <section id="start" class="panel" aria-labelledby="start-title">
+    <div class="panel-char" id="start-char"></div>
     <h1 id="start-title">Yap Yap</h1>
     <p class="lead">Çok konuşma, yap.</p>
     <ul class="rules">
-      <li><span class="chip laf">Laf</span> balonuna dokun, patlat. Kaçarsa gevezelik artar.</li>
-      <li><span class="chip is">İş</span> balonuna dokun, yap. Çok puan, seri yaparsan katlanır.</li>
-      <li>İş balonunu kaçırma. Gevezelik dolarsa oyun biter.</li>
+      <li><span class="chip laf">Laf</span><span>Dokun, patlat. Kaçarsa gevezelik artar.</span></li>
+      <li><span class="chip is">İş</span><span>Dokun, yap. Seri yaparsan puan katlanır.</span></li>
+      <li><span class="chip bad">!</span><span>İş kaçmasın. Gevezelik dolarsa oyun biter.</span></li>
     </ul>
     <button id="play" class="btn" type="button">Başla</button>
     <p class="best">En iyi: <strong id="best-start">0</strong></p>
   </section>
 
   <section id="end" class="panel" aria-labelledby="end-title" aria-live="polite">
+    <div class="panel-char" id="end-char"></div>
     <h2 id="end-title">Süre bitti</h2>
     <p class="big"><strong id="final">0</strong> puan</p>
     <p id="new-best" class="new-best">Yeni rekor!</p>
