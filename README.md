@@ -32,3 +32,7 @@ Uygulama önce ağdan okur, çevrimdışıysa önbelleği kullanır: internet va
 ## Geliştirme
 
 `npm test` testleri çalıştırır. Yerelde herhangi bir statik sunucu yeterli, örneğin `python -m http.server`.
+
+## Yap Yap (mini oyun)
+
+`yap-yap/` klasöründe 60 saniyelik bir oyun: "Çok konuşma, yap." Laf balonlarını patlat, iş balonlarını yap; iş kaçarsa ya da laf birikirse gevezelik göstergesi dolar. Adres: `https://<kullanici-adi>.github.io/<depo-adi>/yap-yap/`. Ayrı bir uygulama olarak telefona kurulabilir, en iyi skor sadece telefonda saklanır.
