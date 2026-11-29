@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.ercineser.yapyap",
+  "appName": "Yap Yap",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0b0912" }
+}

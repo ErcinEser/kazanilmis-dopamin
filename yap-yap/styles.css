@@ -318,3 +318,19 @@ body.pad[data-screen="play"] #cursor { display: block; }
 @media (min-width: 900px) {
   #field, #fx { left: 50%; right: auto; width: min(760px, 100% - 32px); translate: -50% 0; }
 }
+
+/* --- Başarımlar --- */
+.achv-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.achv-list li {
+  display: grid; gap: 2px; padding: 8px 12px 8px 40px; position: relative; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--muted);
+}
+.achv-list li::before {
+  content: ""; position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 16px; height: 16px; border-radius: 50%;
+  border: 1.5px dashed var(--muted);
+}
+.achv-list li strong { color: var(--ink); font-size: 0.92rem; }
+.achv-list li span { font-size: 0.8rem; }
+.achv-list li.got { border-color: var(--is); background: rgba(255, 181, 71, 0.08); }
+.achv-list li.got::before { border: 0; background: linear-gradient(160deg, #ffe7a3, var(--is)); box-shadow: 0 0 8px rgba(255, 181, 71, 0.6); }
+.news li.achv { background: rgba(94, 231, 255, 0.1); border: 1px solid var(--cyan); color: var(--cyan); }

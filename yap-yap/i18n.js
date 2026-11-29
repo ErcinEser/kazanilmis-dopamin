@@ -38,6 +38,8 @@ export const STR = {
     sound: "Ses",
     lang: "Dil",
     character: "Kanal sahibi karakter",
+    achvTitle: "Başarımlar ({n}/{total})",
+    newAchv: "Başarım: {name}",
   },
   en: {
     tagline: "Less talk, more do.",
@@ -73,6 +75,8 @@ export const STR = {
     sound: "Sound",
     lang: "Language",
     character: "Channel owner character",
+    achvTitle: "Achievements ({n}/{total})",
+    newAchv: "Achievement: {name}",
   },
 };
 

@@ -1,0 +1,37 @@
+{
+  "name": "yap-yap-native",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Yap Yap: Android (Capacitor) ve Steam (Electron) paketleri",
+  "main": "electron/main.js",
+  "scripts": {
+    "copy": "node scripts/copy-web.js",
+    "android:sync": "npm run copy && cap sync android",
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "steam:start": "npm run copy && electron .",
+    "steam:build": "npm run copy && electron-builder --linux --win --x64"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/status-bar": "8.0.4",
+    "steamworks.js": "0.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2",
+    "electron": "45.3.2",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.github.ercineser.yapyap",
+    "productName": "Yap Yap",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["electron/**", "www/**", "package.json"],
+    "asarUnpack": ["node_modules/steamworks.js/**"],
+    "win": { "target": "dir", "icon": "build/icon.png" },
+    "linux": { "target": "dir", "icon": "build/icon.png", "category": "Game" },
+    "mac": { "target": "dir", "icon": "build/icon.png", "category": "public.app-category.games" }
+  }
+}

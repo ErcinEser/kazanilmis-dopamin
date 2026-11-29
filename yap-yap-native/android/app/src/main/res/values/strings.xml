@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Yap Yap</string>
+    <string name="title_activity_main">Yap Yap</string>
+    <string name="package_name">io.github.ercineser.yapyap</string>
+    <string name="custom_url_scheme">io.github.ercineser.yapyap</string>
+</resources>

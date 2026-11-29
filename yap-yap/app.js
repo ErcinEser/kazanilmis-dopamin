@@ -9,10 +9,13 @@ import { detectLang, saveLang, makeT, formatNum } from "./i18n.js";
 import { createFx, createSound } from "./fx.js";
 import { characterSVG } from "./char.js";
 import { createInput } from "./input.js";
+import { ACHIEVEMENTS, newlyEarned, achievementById } from "./achievements.js";
+import { makeStorage, unlockAchievement, haptic, onBack, exitApp, setupScreen, platform } from "./platform.js";
 
 const $ = (id) => document.getElementById(id);
 const field = $("field");
-const store = (() => { try { return window.localStorage; } catch { return null; } })();
+const store = makeStorage((() => { try { return window.localStorage; } catch { return null; } })());
+setupScreen();
 const fx = createFx($("fx"), field);
 const sound = createSound(store);
 
@@ -107,6 +110,16 @@ function renderChannel() {
     return b;
   }));
   $("twist").textContent = `${chapter.twist[lang]} ${t("gainInfo", { n: fmt(chapter.gain) })}`;
+  const have = progress.achievements;
+  $("achv-summary").textContent = t("achvTitle", { n: have.length, total: ACHIEVEMENTS.length });
+  $("achv-list").replaceChildren(...ACHIEVEMENTS.map((a) => {
+    const el = document.createElement("li");
+    el.className = have.includes(a.id) ? "got" : "";
+    el.innerHTML = "<strong></strong><span></span>";
+    el.firstChild.textContent = a.name[lang];
+    el.lastChild.textContent = a.desc[lang];
+    return el;
+  }));
 }
 
 // --- Balonlar ---
@@ -159,7 +172,7 @@ function jump() {
   requestAnimationFrame(() => hero.classList.add("jump"));
 }
 
-function buzz(ms) { try { navigator.vibrate?.(ms); } catch {} }
+function buzz(ms) { haptic(ms); }
 
 function hit(id) {
   if (!playing()) return;
@@ -301,6 +314,9 @@ function end() {
   cancelAnimationFrame(raf);
   const r = applyResult(progress, chapter, game.score, CHAPTERS);
   progress = r.progress;
+  const earned = newlyEarned(progress.achievements, { game, chapterId: chapter.id, progress });
+  progress = { ...progress, achievements: [...progress.achievements, ...earned] };
+  earned.forEach(unlockAchievement);
   saveProgress(store, progress);
   const lost = game.reason === "meter";
   sound.play(lost ? "lose" : "win");
@@ -314,6 +330,7 @@ function end() {
   $("news").replaceChildren(
     ...r.plaques.map((m) => li(t("plaque", { n: fmt(m) }), "plaque")),
     ...r.unlocked.map((id) => li(t("unlockedCh", { name: chapterById(id).name[lang] }), "unlock")),
+    ...earned.map((id) => li(t("newAchv", { name: achievementById(id).name[lang] }), "achv")),
   );
   if (r.unlocked.length) { chapter = chapterById(r.unlocked.at(-1)); progress.chapter = chapter.id; saveProgress(store, progress); }
   $("s-done").textContent = game.done;
@@ -328,7 +345,7 @@ function end() {
   setTimeout(() => { field.replaceChildren(); nodes.clear(); fx.clear(); }, 300);
   renderChannel();
   setScreen("end");
-  if (r.plaques.length || r.unlocked.length) {
+  if (r.plaques.length || r.unlocked.length || earned.length) {
     const [px, py] = [innerWidth / 2, innerHeight / 3];
     fx.burst(px, py, COLORS.cyan, 30, 1.4);
   }
@@ -372,6 +389,17 @@ $("again").addEventListener("click", start);
 $("back").addEventListener("click", back);
 applyLang();
 
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
+// Steam açık değilken kazanılan başarımlar, Steam açılınca da işlensin.
+progress.achievements.forEach(unlockAchievement);
+
+// Android geri tuşu: oyunda kanala dön, sonuçta kanala dön, kanalda uygulamadan çık.
+onBack(() => {
+  const s = document.body.dataset.screen;
+  if (s === "play") { cancelAnimationFrame(raf); game.over = true; field.replaceChildren(); nodes.clear(); fx.clear(); document.documentElement.style.setProperty("--danger", "0"); back(); }
+  else if (s === "end") back();
+  else exitApp();
+});
+
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && platform === "web") {
   navigator.serviceWorker.register("./sw.js").catch(() => {});
 }

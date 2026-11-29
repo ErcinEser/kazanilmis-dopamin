@@ -71,7 +71,8 @@ test("kayıt: saklanır, bozuk veri sıfırlanır, eski rekor taşınır", () =>
   assert.deepEqual(loadProgress(broken), newProgress());
   assert.equal(saveProgress(broken, newProgress()), false);
   const odd = sanitize({ subs: -5, best: { vlog: "x", food: 12 }, plaques: [100, 7], chapter: 3 });
-  assert.deepEqual(odd, { subs: 0, best: { food: 12 }, plaques: [100], chapter: "vlog" });
+  assert.deepEqual(odd, { subs: 0, best: { food: 12 }, plaques: [100], chapter: "vlog", achievements: [] });
+  assert.deepEqual(sanitize({ achievements: ["NO_MISS", "HACK", "FIRST_VIDEO"] }).achievements, ["FIRST_VIDEO", "NO_MISS"]);
 });
 
 test("her bölümün iki dilde de cümleleri var", () => {
@@ -99,4 +100,21 @@ test("dil: iki dilde aynı anahtarlar, seçim hatırlanır", () => {
   assert.equal(detectLang(fakeStorage(), "tr-TR"), "tr");
   assert.equal(detectLang(fakeStorage(), "de-DE"), "en");
   assert.equal(detectLang(fakeStorage({ [LANG_KEY]: "en" }), "tr-TR"), "en");
+});
+
+import { ACHIEVEMENTS, newlyEarned } from "../achievements.js";
+
+test("başarımlar: doğru koşulda bir kez kazanılır", () => {
+  const game = { score: 120, bestStreak: 11, reason: "time", missed: 0, escaped: 2, fooled: 0 };
+  const progress = { ...newProgress(), subs: 1500, best: { vlog: 5 } };
+  const got = newlyEarned([], { game, chapterId: "tech", progress });
+  assert.deepEqual(got, ["FIRST_VIDEO", "STREAK_10", "SCORE_100", "NO_MISS", "NOT_FOOLED", "SUBS_1K"]);
+  assert.deepEqual(newlyEarned(got, { game, chapterId: "tech", progress }), []);
+  const lost = { ...game, reason: "meter", score: 10, bestStreak: 1 };
+  assert.deepEqual(newlyEarned(["FIRST_VIDEO"], { game: lost, chapterId: "vlog", progress: newProgress() }), []);
+  const all = { ...newProgress(), subs: 2e6, best: { vlog: 1, gaming: 1, food: 1, tech: 1, live: 1 } };
+  const ids = newlyEarned([], { game: lost, chapterId: "live", progress: all });
+  for (const id of ["SUBS_100K", "SUBS_1M", "ALL_CHAPTERS"]) assert.ok(ids.includes(id), id);
+  for (const a of ACHIEVEMENTS) assert.match(a.id, /^[A-Z0-9_]+$/);
+  assert.equal(new Set(ACHIEVEMENTS.map((a) => a.id)).size, ACHIEVEMENTS.length);
 });

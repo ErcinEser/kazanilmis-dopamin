@@ -1,0 +1,70 @@
+# Yap Yap: testler, Android paketi (APK) ve Steam paketleri (Windows, Linux).
+# Derlenen paketler, iş bitince "Artifacts" bölümünden indirilebilir.
+name: Yap Yap paketleri
+
+on:
+  push:
+    paths: ["yap-yap/**", "yap-yap-native/**", "tests/**", "package.json", ".github/workflows/yap-yap.yml"]
+  pull_request:
+    paths: ["yap-yap/**", "yap-yap-native/**", "tests/**", "package.json", ".github/workflows/yap-yap.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Testler
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+
+  android:
+    name: Android paketi
+    needs: test
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: yap-yap-native } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: yap-yap-native/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run android:sync
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: yap-yap-native/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yap-yap-android-apk
+          path: yap-yap-native/android/app/build/outputs/apk/debug/app-debug.apk
+
+  steam:
+    name: Steam paketi (${{ matrix.os }})
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: --linux }
+          - { os: windows-latest, target: --win }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { working-directory: yap-yap-native } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: yap-yap-native/package-lock.json }
+      - run: npm ci
+      - run: npm run copy
+      - name: Duman testi (oyun açılıyor ve oynanıyor mu)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npx electron . --smoke
+      - run: npx electron-builder ${{ matrix.target }} --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yap-yap-steam-${{ runner.os }}
+          path: |
+            yap-yap-native/dist/*-unpacked/**

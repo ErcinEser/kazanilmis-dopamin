@@ -1,12 +1,15 @@
 // Kanal ilerlemesi: kazanılan aboneler, bölüm kilitleri, rekorlar ve plaketler.
 // Veri sadece cihazda saklanır.
 
+import { ACHIEVEMENT_IDS } from "./achievements.js";
+
 export const PROGRESS_KEY = "yapyap-progress";
 export const OLD_BEST_KEY = "yapyap-best"; // ilk sürümün tek rekoru
+
 export const MILESTONES = [100, 1000, 10000, 100000, 1000000];
 
 export function newProgress() {
-  return { subs: 0, best: {}, plaques: [], chapter: "vlog" };
+  return { subs: 0, best: {}, plaques: [], chapter: "vlog", achievements: [] };
 }
 
 const num = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
@@ -20,6 +23,7 @@ export function sanitize(raw) {
   }
   if (Array.isArray(raw.plaques)) p.plaques = MILESTONES.filter((m) => raw.plaques.includes(m));
   if (typeof raw.chapter === "string") p.chapter = raw.chapter;
+  if (Array.isArray(raw.achievements)) p.achievements = ACHIEVEMENT_IDS.filter((a) => raw.achievements.includes(a));
   return p;
 }
 
