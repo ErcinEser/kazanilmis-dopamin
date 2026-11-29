@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14110f">
+  <meta name="description" content="Yap Yap oyununu oynayan ve nesil nesil kendini geliştiren sade ajan.">
+  <title>Ajan</title>
+  <link rel="icon" href="../yap-yap/icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Ajan</h1>
+      <p class="lead">Yap Yap'ı oynuyor. Her nesil bir çocuk üretir; çocuk daha iyiyse yerine geçer, değilse elenir.</p>
+    </header>
+
+    <section class="hero" aria-live="polite">
+      <div class="stat"><span class="label">1. nesil</span><strong id="first">–</strong></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="stat"><span class="label" id="now-label">Şimdi</span><strong id="now">–</strong></div>
+      <p id="gain" class="gain"></p>
+    </section>
+
+    <section class="card">
+      <h2>Nesil nesil ortalama skor</h2>
+      <ul class="legend">
+        <li><span class="key line"></span>Şampiyonun skoru</li>
+        <li><span class="key dot"></span>Elenen çocuk</li>
+      </ul>
+      <div id="chart-wrap">
+        <svg id="chart" role="img" aria-label="Nesillere göre ortalama skor grafiği"></svg>
+        <div id="tip" role="status" hidden></div>
+      </div>
+      <details>
+        <summary>Tablo olarak gör</summary>
+        <table>
+          <thead><tr><th>Nesil</th><th>Çocuğun skoru</th><th>Sonuç</th><th>Şampiyon</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Şampiyonun ayarları</h2>
+      <div id="genes"></div>
+    </section>
+
+    <section class="card" id="exam-card">
+      <h2>Sınav</h2>
+      <p class="muted">Evrim sırasında hiç görmediği 100 oyunda ilk ve son nesil karşılaştırılır.</p>
+      <p id="exam" class="exam">Deney bitince hesaplanır…</p>
+    </section>
+
+    <button id="again" class="btn" type="button">Yeni deney</button>
+    <p class="muted small">Her ajan aynı 20 oyunu oynar, karnesi ortalamasıdır. Acele eden ıskalar: hız arttıkça isabet düşer.</p>
+  </main>
+  <noscript><p style="padding:24px">Bu sayfa için tarayıcında JavaScript açık olmalı.</p></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
